@@ -41,6 +41,15 @@ const char* htmlPage = R"rawliteral(
 <head>
   <meta charset="UTF-8">
   <title>Lab1</title>
+  <script>
+    setInterval(function() {
+      fetch('/state')
+        .then(response => response.text())
+        .then(data => {
+          document.getElementById('status').innerText = data;
+        });
+    }, 500);
+  </script>
 </head>
 <body>
 <h1>lab1: alg 8 Papirnyk Andriy</h1>
@@ -60,6 +69,10 @@ void handleToggle() {
   isPaused = !isPaused;
   server.sendHeader("Location", "/");
   server.send(303);
+}
+
+void handleGetState() {
+  server.send(200, "text/plain", isPaused ? "Pause" : "Working");
 }
 
 void handleWebClient() {
@@ -123,6 +136,7 @@ void setup() {
 
   server.on("/", handleRoot);
   server.on("/toggle", handleToggle);
+  server.on("/state", handleGetState);
   server.begin();
   Serial.println("Web-server running!");
 }
